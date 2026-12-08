@@ -2,8 +2,6 @@
 
 An animated ASCII tulip bouquet for Philippine. Tulips in red, pink, yellow, orange, purple and white grow and open on a dark night screen under faint twinkling stars, all drawn as characters on a canvas.
 
-Tap or click the bouquet (or press Enter or Space while it has focus) once it has finished blooming to watch it grow again.
-
 ## Running it
 
 ```sh

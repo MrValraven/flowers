@@ -1,0 +1,116 @@
+.music-toggle {
+  --music-toggle-size: 40px;
+  --music-toggle-hit-size: 44px;
+  /* Distance from the screen edges to the visible circle. */
+  --music-toggle-inset: 14px;
+  --music-toggle-icon-size: 18px;
+  --music-toggle-color: var(--caption-color, #8a8fa8);
+  --music-toggle-background: rgba(138, 143, 168, 0.06);
+  --music-toggle-border: rgba(138, 143, 168, 0.22);
+  --music-toggle-ring: rgba(138, 143, 168, 0.6);
+  --music-toggle-rest-opacity: 0.6;
+  --music-toggle-active-opacity: 0.95;
+  --music-toggle-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --music-toggle-hover-duration: 320ms;
+  --music-toggle-icon-duration: 520ms;
+  --music-toggle-reveal-delay: 0.8s;
+  --music-toggle-reveal-duration: 1.4s;
+  /* The hit area is larger than the circle, so the button sits this much further out. */
+  --music-toggle-hit-overhang: calc((var(--music-toggle-hit-size) - var(--music-toggle-size)) / 2);
+
+  position: fixed;
+  top: calc(var(--music-toggle-inset) - var(--music-toggle-hit-overhang) + env(safe-area-inset-top));
+  right: calc(var(--music-toggle-inset) - var(--music-toggle-hit-overhang) + env(safe-area-inset-right));
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: var(--music-toggle-hit-size);
+  height: var(--music-toggle-hit-size);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--music-toggle-color);
+  font: inherit;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  animation: music-toggle-reveal var(--music-toggle-reveal-duration) var(--music-toggle-ease)
+    var(--music-toggle-reveal-delay) both;
+}
+
+.music-toggle[aria-busy='true'] {
+  cursor: progress;
+}
+
+/* The resting and hover opacity live on the face, so the reveal animation can own the button's own opacity. */
+.music-toggle-face {
+  position: relative;
+  display: block;
+  width: var(--music-toggle-size);
+  height: var(--music-toggle-size);
+  border: 1px solid var(--music-toggle-border);
+  border-radius: 50%;
+  background: var(--music-toggle-background);
+  opacity: var(--music-toggle-rest-opacity);
+  transition: opacity var(--music-toggle-hover-duration) var(--music-toggle-ease);
+}
+
+.music-toggle-icon {
+  position: absolute;
+  inset: 0;
+  width: var(--music-toggle-icon-size);
+  height: var(--music-toggle-icon-size);
+  margin: auto;
+  transition: opacity var(--music-toggle-icon-duration) var(--music-toggle-ease);
+}
+
+.music-toggle-icon-on {
+  opacity: 0;
+}
+
+.music-toggle.is-on .music-toggle-icon-on {
+  opacity: 1;
+}
+
+.music-toggle.is-on .music-toggle-icon-off {
+  opacity: 0;
+}
+
+@media (hover: hover) {
+  .music-toggle:hover .music-toggle-face {
+    opacity: var(--music-toggle-active-opacity);
+  }
+}
+
+.music-toggle:active .music-toggle-face {
+  opacity: var(--music-toggle-active-opacity);
+}
+
+.music-toggle:focus-visible .music-toggle-face {
+  opacity: var(--music-toggle-active-opacity);
+  outline: 2px solid var(--music-toggle-ring);
+  outline-offset: 2px;
+}
+
+@keyframes music-toggle-reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music-toggle {
+    animation: none;
+  }
+}

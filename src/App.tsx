@@ -1,3 +1,4 @@
+import { BackgroundMusicToggle } from './audio/BackgroundMusicToggle'
 import { AsciiStage } from './components/AsciiStage'
 
 export default function App() {
@@ -5,6 +6,7 @@ export default function App() {
     <>
       <AsciiStage />
       <p className="dedication">for Philippine</p>
+      <BackgroundMusicToggle />
     </>
   )
 }

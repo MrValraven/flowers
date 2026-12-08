@@ -1,8 +1,14 @@
 :root {
-  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  /* Matches BACKGROUND_COLOR in src/ascii/renderer.ts, the sky colour at the canvas edges, so there is never a seam. */
   --background: #0b0d14;
-  --caption-color: #8a8fa8;
-  --caption-opacity: 0.7;
+  --stage-fade-in: 600ms;
+  --caption-color: #a39fc2;
+  --caption-opacity: 0.75;
+  --caption-fade-in: 1.6s;
+  --caption-line-height: 1.4;
+  /* The caption keeps at least this much room under it, above the home indicator. */
+  --caption-bottom-clearance: calc(24px + env(safe-area-inset-bottom, 0px));
 }
 
 *,
@@ -22,7 +28,7 @@ body,
 
 html,
 body {
-  background: var(--background);
+  background-color: var(--background);
   color-scheme: dark;
   overflow: hidden;
   overscroll-behavior: none;
@@ -36,47 +42,56 @@ body {
   display: block;
   width: 100%;
   height: 100%;
+  background-color: var(--background);
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
+  /* Hidden until the first frame is drawn, then faded in from the page colour. */
+  opacity: 0;
+  transition: opacity var(--stage-fade-in) cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
-.ascii-stage:focus {
-  outline: none;
+.ascii-stage.is-revealed {
+  opacity: 1;
 }
 
-.ascii-stage:focus-visible {
-  outline: 1px solid rgba(138, 143, 168, 0.55);
-  outline-offset: -6px;
-}
-
+/*
+ * AsciiStage sets --caption-top a few rows under the bouquet's stem ends and
+ * data-bouquet-finished on the root once the bouquet has finished (at once
+ * with reduced motion). Until --caption-top is set the caption sits at the
+ * bottom of the screen; either way it stays on screen and clear of the home
+ * indicator.
+ */
 .dedication {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc(18px + env(safe-area-inset-bottom));
+  top: max(
+    0px,
+    min(
+      var(--caption-top, 100%),
+      calc(100% - var(--caption-bottom-clearance) - var(--caption-line-height) * 1em)
+    )
+  );
   font-family: var(--font-mono);
   font-size: 12.5px;
-  letter-spacing: 0.08em;
+  font-weight: 400;
+  line-height: var(--caption-line-height);
+  letter-spacing: 0.03em;
   text-align: center;
   color: var(--caption-color);
   opacity: 0;
   pointer-events: none;
   user-select: none;
-  animation: dedication-fade-in 1.6s ease-out 6.5s forwards;
+  transition: opacity var(--caption-fade-in) ease;
 }
 
-@keyframes dedication-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: var(--caption-opacity);
-  }
+[data-bouquet-finished] .dedication {
+  opacity: var(--caption-opacity);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ascii-stage,
   .dedication {
-    opacity: var(--caption-opacity);
-    animation: none;
+    transition: none;
   }
 }
